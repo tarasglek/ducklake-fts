@@ -1,3 +1,7 @@
-[workspace]
-members = ["lake-commit", "lake-terms"]
-resolver = "3"
+[package]
+name = "ducklake-fts"
+version = "0.3.0"
+edition = "2024"
+license = "MIT"
+description = "Full-text search for DuckLake in plain SQL"
+repository = "https://github.com/tarasglek/ducklake-fts"
