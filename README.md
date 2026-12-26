@@ -53,8 +53,13 @@ COMMIT;
 | `sshd_config.d` | the same: `sshd`, `config`, `d` side by side |
 | `pengu*` | words that begin so |
 | `"to the pengu"*` | the same for the last word of a phrase |
+| `penguin OR walrus` | one of them, or both |
+| `penguin NOT walrus` | the first and not the second |
+| `run penguin OR run walrus` | `run`, and one of the others |
 
-`AND`, `OR`, `NOT`, `NEAR(` and `^` give an error that says what to write instead. For OR and NOT use SQL: `find('a')` is a table, so `UNION` and `ANTI JOIN` work.
+A space binds first, then `NOT`, `AND`, `OR`, as in FTS5: `a NOT b c` leaves out texts with both `b` and `c`. Operators are in capitals; `or` and `"OR"` are words.
+
+The rule: a query that FTS5 takes finds the same here, or gives an error that says what to write. Errors: `( )`, `NEAR`, `^`, `|`, a `*` inside a word, and `:` or `+` next to a word. Put such text in quotes: `"localhost:8080"`.
 
 ## Functions
 
@@ -76,7 +81,9 @@ From S3 the first search of a word has to fetch its part of the index. [`cache_h
 ## Differences from SQLite FTS5
 
 - The stemmers differ for words in `-bly` and `-logy`: SQLite finds `possible` when you search `possibly`, this does not.
-- No AND, OR, NOT, NEAR, `^` or column filters.
+- No `( )`, `NEAR`, `^` or column filters.
+- Names like `sshd_config.d` need no quotes. `C++` and `std::vector` too.
+- `snippet` may mark a word from a part of an `OR` that does not match.
 - Other languages: only case and accents are handled. Text without spaces, like Japanese, is one long word.
 
 ## Use from Rust
@@ -85,7 +92,7 @@ The crate has no code, only the two files as strings: `ducklake_fts::SETUP` and 
 
 ## Test
 
-`python3 tests/test.py [SEED]`, with `duckdb` on the PATH: random texts, queries, deletes and merges, compared with SQLite FTS5. `tests/porter.tsv` comes from the tests of SQLite 3.50.4 (public domain).
+`python3 tests/test.py [SEED]`, with `duckdb` on the PATH: random texts, queries, deletes and merges, compared with SQLite FTS5; also strings of random words and signs, where an error is fine and other hits are not. `tests/porter.tsv` comes from the tests of SQLite 3.50.4 (public domain).
 
 Before 0.3 this was `fts5-ducklake`, a Rust library that used SQLite to split words. It is in the git history.
 
