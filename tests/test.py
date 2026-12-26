@@ -99,7 +99,9 @@ for step in range(6):
     add(rnd.choice([1, 30, 200]))
     gone = rnd.sample(sorted(live), len(live) // 10)
     if gone:
-        run(f"DELETE FROM doc WHERE n IN ({','.join(map(str, gone))})")
+        which = f"doc WHERE n IN ({','.join(map(str, gone))})"
+        # Both ways that the README gives.
+        run((f"BEGIN; DELETE FROM word WHERE id IN (SELECT id FROM {which}); DELETE FROM {which}; COMMIT;") if step % 3 else f"DELETE FROM {which}")
         for i in gone:
             lite.execute("DELETE FROM d WHERE rowid = ?", (i,))
             live.discard(i)

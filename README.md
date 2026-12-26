@@ -38,11 +38,11 @@ COMMIT;
 - Many writers can add at the same time. Each batch gets a random range of ids, so there is no counter to fight over. Up to 16 million texts in a batch.
 - Two batches in the same range: 1 chance in 10,000 after 10,000 batches. `SELECT count(*) = count(DISTINCT id) FROM doc` tells; rebuilding helps.
 
-**Remove** a text: `DELETE FROM doc WHERE ...`. It is no longer found and no longer counts in the scores. **Change** one: remove it and add the new one.
+**Remove** texts, in one transaction: `DELETE FROM word WHERE id IN (SELECT id FROM doc WHERE ...)`, then `DELETE FROM doc WHERE ...`. The second alone is enough for them not to be found or counted, and is faster; their words then stay until a rebuild. **Change** a text: remove it and add the new one.
 
 **Rebuild**: delete everything from `word` and `doc`, then add all texts again. Nothing in the index is worth saving.
 
-**Merge** small files now and then: `CALL ducklake_merge_adjacent_files('lake')`.
+**Merge** small files now and then: `CALL ducklake_merge_adjacent_files('lake')`. DuckLake keeps the old files until you expire snapshots and clean up.
 
 ## Queries
 
